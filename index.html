@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lifted Media | הפקות וידאו ותוכן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=Heebo:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="intro-screen">
+  <div class="intro-inner">
+    <div class="logo-wrap">
+<img src="assets/logo.png" alt="Lifted Media" class="logo-white-to-cyan" />
+<div class="spinning-star" aria-hidden="true">✦</div>
+      <div class="chrome-sweep" aria-hidden="true"></div>
+      <div class="shooting-star-orbit" aria-hidden="true"><i class="comet-head"></i></div>
+      <i class="star main"></i><i class="star sp1"></i><i class="star sp2"></i><i class="star sp3"></i>
+    </div>
+    <span>LIFTED MEDIA</span>
+  </div>
+</div>
+
+<header class="navbar">
+  <a href="#hero" class="logo-link"><img src="assets/logo.png" alt="Lifted Media" class="logo"></a>
+  <nav class="nav-links">
+    <a href="#portfolio">תיק עבודות</a>
+    <a href="#pricing">מחשבון הצעת מחיר</a>
+    <a href="#contact">יצירת קשר</a>
+    <a href="#more">פרטים נוספים</a>
+  </nav>
+</header>
+
+<main>
+  <section id="hero" class="hero-section">
+    <div class="hero-content">
+      <h1>התוכן שלך ברמה הבאה</h1>
+<p class="hero-subtitle">עריכת וידאו ותוכן שנותנת לחומרים הקיימים שלכם קצב וזהות.</p>
+      <a href="#portfolio" class="btn">לצפייה בעבודות</a>
+    </div>
+<div class="main-video-wrapper">
+<video class="promo-video" autoplay loop muted playsinline>
+    <source src="assets/promo.mp4#t=0.001">
+  </video>
+  <button type="button" id="mute-btn">סאונד</button>
+     </video>
+    </div>
+  </section>
+<ul class="highlights-list">
+  <li><strong>עריכת חומרים קיימים:</strong> עריכה שמחברת את הקבצים והצילומים הקיימים שלכם לשפה ברורה, עקבית ומלוטשת.</li>
+  <li><strong>התאמה לפלטפורמות:</strong> הכנת גרסאות מסודרות לרילס, סטוריז, פוסטים ויוטיוב.</li>
+  <li><strong>עקביות ואיכות:</strong> נראות נקייה ומסודרת שמייצרת אמון מול הקהל.</li>
+</ul>
+  <section id="portfolio" class="section">
+    <h2>תיק עבודות</h2>
+    <p class="lead">לחיצה על סרטון פותחת אותו במסך מלא.</p>
+    <div class="videos-grid">
+      <article class="video-card" data-src="assets/work1.mp4">
+<div class="thumb"><video src="assets/work1.mp4#t=0.001" muted loop playsinline preload="metadata"></video><span class="play" aria-hidden="true"></span></div>
+        <div class="card-info"><h3>לוגו  קצר ליוטיוב</h3><p>עריכת סרטון ועיבוד תוכן לרשתות החברתיות.</p></div>
+      </article>
+      <article class="video-card" data-src="assets/work2.mp4">
+        <div class="thumb"><video src="assets/work2.mp4#t=0.001" muted loop playsinline preload="metadata"></video><span class="play" aria-hidden="true"></span></div>
+        <div class="card-info"><h3>סרטון רילס עם הוק חזק</h3><p>סרטון תדמית .</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="pricing" class="section">
+    <h2>מחשבון הצעת מחיר</h2>
+    <p class="lead">רוצה הצעת מחיר מותאמת אישית?</p>
+    <div id="bot-container" class="panel">
+<div class="chat-shell">
+          <div id="chat-messages" class="chat-messages" aria-live="polite">
+            <div class="chat-msg bot">
+              היי! אני העוזר של Lifted Media. ספר לי מה אתה צריך (למשל: "6 רילסים עם כתוביות" או "סרטון יוטיוב ארוך") ואני אתן לך טווח מחיר משוער.
+            </div>
+          </div>
+
+          <form id="chat-form" class="chat-form" autocomplete="off">
+            <input
+              id="chat-input"
+              type="text"
+              placeholder="כתוב כאן מה אתה מחפש..."
+              aria-label="הודעה לעוזר"
+              required
+            />
+            <button type="submit" class="btn chat-send-btn">שלח</button>
+          </form>
+
+          <div class="calc-summary chat-summary" aria-live="polite">
+            <span class="calc-summary-label">הערכה נוכחית לפי השיחה</span>
+            <strong id="chat-range" class="calc-summary-value">עדיין לא נבחר שירות</strong>
+          </div>
+          <a id="chat-wa" class="btn calc-wa-btn" href="https://wa.me/972507507507" target="_blank" rel="noopener noreferrer">
+            שלח את השיחה לוואטסאפ להצעה מדויקת
+          </a>
+        </div>
+        </div>
+    </div>
+  </section>
+
+  <section id="contact" class="section">
+    <h2>יצירת קשר</h2>
+    <div class="contact-grid">
+      <a class="panel contact-item" href="tel:0507507507"><small>טלפון</small><strong dir="ltr">050-750-7507</strong></a>
+      <a class="panel contact-item" href="mailto:Saar507507@gmail.com"><small>אימייל</small><strong dir="ltr">Saar507507@gmail.com</strong></a>
+    </div>
+  </section>
+
+  <section id="more" class="section">
+    <h2>פרטים נוספים</h2>
+<p class="lead">החבילות נבנות בהתאמה אישית לצרכים ולקצב הפרסום של העסק, ויכולות לשלב עריכה לרילס, סטוריז, פוסטים וסרטוני יוטיוב תחת שפה אחידה.</p>
+    <div class="social-row">
+      <a class="panel social" href="https://www.instagram.com/lifted.media.ys?jplx=MWRwNGl5c3BsejVmYg%3D%3D&utm_source=qr" target="_blank" rel="noopener">אינסטגרם</a>
+      <a class="panel social" href="https://youtube.com/@liftedmedia-m7l?si=xDsjgOfAICHnS9-l" target="_blank" rel="noopener">יוטיוב</a>
+      <a class="panel social" href="https://www.tiktok.com/@lifted.media6?_r=1&_t=ZS-9BcigfHwaST" target="_blank" rel="noopener">טיקטוק</a>
+    </div>
+  </section>
+</main>
+
+<dialog id="lightbox">
+  <button class="close" aria-label="סגירה">&times;</button>
+  <video controls playsinline muted preload="metadata"></video>
+</dialog>
+
+<script src="script.js"></script>
+</body>
+</html>

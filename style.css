@@ -1,0 +1,976 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 0; scroll-snap-type: y mandatory; }
+
+:root {
+  --bg-a: #000000;
+  --bg-b: #04070d;
+  --bg-c: #000000;
+  --glow-x: 30%;
+  --glow-y: 20%;
+  --white: #ffffff;
+  --soft: rgba(255, 255, 255, 0.84);
+  --panel: rgba(255, 255, 255, 0.04);
+  --panel-line: rgba(125, 211, 252, 0.45);
+  --accent: #7dd3fc;
+  --accent-bright: #38bdf8;
+  --serif: 'Frank Ruhl Libre', 'David Libre', Georgia, serif;
+  --sans: 'Heebo', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
+body {
+  font-family: var(--sans);
+  min-height: 100vh;
+  color: var(--white);
+  line-height: 1.7;
+  overflow-x: hidden;
+  background-color: #000000;
+  background-image:
+    radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(56, 189, 248, 0.14) 0%, transparent 55%),
+    linear-gradient(145deg, var(--bg-a) 0%, var(--bg-b) 50%, var(--bg-c) 100%);
+  background-attachment: fixed;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.6);
+}
+
+#scroll-progress {
+  position: fixed; top: 0; right: 0; height: 3px; width: 0;
+  background: linear-gradient(90deg, var(--accent-bright), var(--accent), #bae6fd);
+  z-index: 999;
+}
+
+/* מסך פתיחה */
+#intro-screen {
+  position: fixed; inset: 0; z-index: 1000;
+  display: flex; align-items: center; justify-content: center;
+  background: #000000;
+  transition: transform 1.2s cubic-bezier(0.76, 0, 0.24, 1), border-radius 1.2s ease, visibility 0s linear 1.2s;
+}
+#intro-screen.hide { transform: translateY(-100%); border-radius: 0 0 50% 50% / 0 0 14vh 14vh; visibility: hidden; }
+.intro-inner { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.logo-wrap { position: relative; display: inline-block; background: transparent; }
+
+/* הלוגו נכנס ואז משנה צבע בהדרגתיות מרגע המגע (2.3s) בלי מסגרת */
+#intro-screen img {
+  position: relative;
+  width: 350px;
+  max-width: 78vw;
+  height: auto;
+  display: block;
+  background: transparent;
+  animation: logoIn 1.1s 0.1s ease both;
+}
+
+#intro-screen.cyan-active img {
+  filter: brightness(1.15) drop-shadow(0 0 25px rgba(56, 189, 248, 0.8));
+}
+#intro-screen span {
+  letter-spacing: 0.5em;
+  font-size: 0.95rem;
+  font-weight: 300;
+  padding-inline-start: 0.5em;
+  animation: spanIn 1.4s 0.7s ease both, spanGradualCyan 2.2s 2.3s ease-in-out forwards;
+}
+
+@keyframes logoIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* מעבר הדרגתי רך לתכלת ללא מסגרת מרובעת */
+@keyframes logoGradualCyan {
+  0% {
+    filter: brightness(1) contrast(1) drop-shadow(0 0 0 rgba(56, 189, 248, 0));
+  }
+  45% {
+    filter: brightness(1.05) contrast(1.02) drop-shadow(0 0 14px rgba(125, 211, 252, 0.28));
+  }
+  100% {
+    filter: brightness(1.12) contrast(1.05) drop-shadow(0 0 28px rgba(56, 189, 248, 0.55));
+  }
+}
+
+@keyframes spanIn {
+  from { opacity: 0; letter-spacing: 0.25em; }
+  to { opacity: 1; letter-spacing: 0.5em; }
+}
+
+@keyframes spanGradualCyan {
+  0% { color: #ffffff; text-shadow: 0 0 0 rgba(125, 211, 252, 0); }
+  100% { color: #7dd3fc; text-shadow: 0 0 18px rgba(56, 189, 248, 0.45); }
+}
+
+/* כוכב וניצוצות סביב הלוגו */
+.star {
+  position: absolute; width: 34px; height: 34px; opacity: 0; pointer-events: none; z-index: 5;
+  background: transparent;
+  filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.8));
+}
+.star::before {
+  content: ''; display: block; width: 100%; height: 100%; background: var(--accent);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.star.main { top: -8px; right: 7%; animation: starDrop 1.5s 1s cubic-bezier(0.3, 1.2, 0.5, 1) both; }
+.star.sp1 { width: 16px; height: 16px; top: 38%; right: -3%; animation: sparkle 1.2s 2.3s ease-out both; }
+.star.sp2 { width: 13px; height: 13px; top: 4%; left: 24%; animation: sparkle 1.2s 2.5s ease-out both; }
+.star.sp3 { width: 11px; height: 11px; bottom: 8%; left: 6%; animation: sparkle 1.2s 2.7s ease-out both; }
+
+@keyframes starDrop {
+  0% { opacity: 0; transform: translate(70px, -190px) scale(0.2) rotate(-120deg); }
+  55% { opacity: 1; transform: translate(0, 0) scale(1.6) rotate(0); }
+  72% { transform: translate(0, -24px) scale(1.15); }
+  88% { transform: translate(0, 0) scale(1.4); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0); }
+}
+@keyframes sparkle {
+  0% { opacity: 0; transform: scale(0) rotate(0); }
+  45% { opacity: 1; transform: scale(1.3) rotate(90deg); }
+  100% { opacity: 0; transform: scale(0.4) rotate(180deg); }
+}
+
+/* סרגל עליון */
+.navbar { display: contents; }
+.logo-link { position: fixed; top: 16px; right: 8%; z-index: 101; display: block; mix-blend-mode: screen; }
+.logo { height: 48px; width: auto; display: block; mix-blend-mode: normal; }
+.nav-links { position: fixed; top: 28px; left: 8%; z-index: 101; display: flex; gap: 34px; }
+.nav-links a {
+  color: var(--white); text-decoration: none; font-weight: 500; font-size: 1rem;
+  position: relative; padding-bottom: 4px; transition: color 0.3s ease;
+}
+.nav-links a:hover { color: var(--accent); }
+.nav-links a::after {
+  content: ''; position: absolute; bottom: 0; right: 0; width: 0; height: 1px;
+  background: var(--accent); transition: width 0.35s ease;
+}
+.nav-links a:hover::after { width: 100%; }
+
+body::before {
+  content: ''; position: fixed; top: 0; left: 0; right: 0; height: 92px; z-index: 99; pointer-events: none;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+main { padding-top: 0; }
+
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: 0.01em; }
+
+/* Hero */
+.hero-section {
+  display: flex; align-items: center; justify-content: space-between; gap: 60px;
+  max-width: 1250px; margin: 0 auto; padding: 110px 8% 60px; min-height: 100vh; min-height: 100svh;
+  scroll-snap-align: start; will-change: transform, opacity, filter;
+}
+.hero-content { flex: 1.2; opacity: 0; transform: translateY(26px); transition: opacity 1.1s ease 0.5s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s; }
+.main-video-wrapper { flex: 0.8; display: flex; justify-content: center; opacity: 0; transform: translateY(26px); transition: opacity 1.1s ease 0.75s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.75s; }
+body.loaded .hero-content, body.loaded .main-video-wrapper { opacity: 1; transform: none; }
+
+.hero-content h1 { font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: 1.12; margin-bottom: 22px; font-weight: 700; }
+.hero-content p { font-size: 1.3rem; font-weight: 300; color: var(--soft); max-width: 30em; margin-bottom: 34px; }
+.promo-video {
+  width: 100%; max-width: 270px; max-height: 480px; border-radius: 20px; background: #000;
+  border: 1px solid var(--panel-line); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+}
+.btn {
+  display: inline-block; padding: 14px 34px; border-radius: 999px; text-decoration: none;
+  color: var(--white); border: 1px solid var(--accent); font-weight: 500;
+  transition: background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+.btn:hover {
+  background: var(--accent);
+  color: #000000;
+  box-shadow: 0 0 24px rgba(125, 211, 252, 0.5);
+  text-shadow: none;
+}
+
+/* שירותים */
+.services {
+  max-width: 900px; margin: 0 auto; padding: 110px 8% 60px;
+  display: grid; grid-template-columns: 1fr; gap: 50px;
+  min-height: 100vh; min-height: 100svh; scroll-snap-align: start; align-content: center;
+}
+.service { border-top: 1px solid rgba(125, 211, 252, 0.35); padding-top: 24px; }
+.service h3 { font-size: 1.8rem; margin-bottom: 10px; color: var(--accent); }
+.service p { color: var(--soft); font-weight: 300; }
+
+/* סקשנים */
+.section {
+  max-width: 1200px; margin: 0 auto; padding: 110px 8% 60px; text-align: center;
+  min-height: 100vh; min-height: 100svh; scroll-snap-align: start;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.section h2 { font-size: clamp(2.2rem, 4vw, 3.2rem); margin-bottom: 12px; }
+.section h2::after { content: ''; display: block; width: 56px; height: 1px; background: var(--accent); margin: 18px auto 0; }
+.lead { font-weight: 300; color: var(--soft); font-size: 1.15rem; margin-bottom: 28px; }
+.section h2:only-child, .section h2 + .contact-grid { margin-bottom: 56px; }
+
+.panel {
+  background: var(--panel); border: 1px solid var(--panel-line); border-radius: 20px;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+
+/* תיק עבודות */
+.videos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 44px; }
+.video-card {
+  cursor: pointer; background: var(--panel); border: 1px solid var(--panel-line); border-radius: 22px;
+  overflow: hidden; box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+  transition: transform 0.5s cubic-bezier(0.22,1,0.36,1), box-shadow 0.5s ease, border-color 0.4s ease;
+}
+.video-card:hover { transform: translateY(-6px); box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8); border-color: var(--accent); }
+.thumb { position: relative; aspect-ratio: auto; height: clamp(220px, 38vh, 400px); background: #000; overflow: hidden; }
+.thumb video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+.video-card:hover .thumb video { transform: scale(1.04); }
+.play {
+  position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border-radius: 50%;
+  background: rgba(125, 211, 252, 0.16); border: 1px solid var(--accent); backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
+.play::before { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-35%, -50%); border-style: solid; border-width: 10px 0 10px 17px; border-color: transparent transparent transparent var(--accent); }
+.video-card:hover .play { opacity: 0; }
+.card-info { padding: 18px 24px 22px; text-align: right; }
+.card-info h3 { font-size: 1.6rem; margin-bottom: 6px; }
+.card-info p { color: var(--soft); font-weight: 300; }
+
+/* מחשבון, קשר, רשתות */
+#bot-container { max-width: 820px; margin: 0 auto; padding: 56px 40px; font-size: 1.15rem; font-weight: 300; color: var(--soft); }
+.contact-grid, .social-row { display: flex; flex-wrap: wrap; gap: 26px; justify-content: center; }
+.contact-item { display: flex; flex-direction: column; gap: 6px; min-width: 280px; padding: 34px 44px; text-decoration: none; color: var(--white); transition: transform 0.4s ease, background 0.4s ease, border-color 0.4s ease; }
+.contact-item small { font-weight: 300; color: var(--accent); font-size: 0.95rem; }
+.contact-item strong { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; }
+.social { min-width: 190px; padding: 22px 36px; text-decoration: none; color: var(--white); font-weight: 500; transition: transform 0.4s ease, background 0.4s ease, border-color 0.4s ease, color 0.3s ease; }
+.contact-item:hover, .social:hover { transform: translateY(-4px); background: rgba(125, 211, 252, 0.1); border-color: var(--accent); color: var(--accent); }
+
+footer { text-align: center; padding: 50px 20px 60px; color: var(--soft); font-size: 0.95rem; font-weight: 300; scroll-snap-align: end; }
+
+/* חלון צפייה */
+dialog#lightbox { border: 0; background: transparent; margin: auto; max-width: 92vw; max-height: 92vh; overflow: visible; }
+dialog#lightbox::backdrop { background: rgba(0, 0, 0, 0.9); backdrop-filter: blur(8px); }
+dialog#lightbox video { display: block; max-width: 92vw; max-height: 86vh; border-radius: 16px; background: #000; box-shadow: 0 30px 80px rgba(0,0,0,0.8); }
+.close { position: absolute; top: -44px; left: 0; background: none; border: 0; color: var(--accent); font-size: 2.4rem; line-height: 1; cursor: pointer; }
+
+/* נקודות ניווט */
+.dots { position: fixed; left: 22px; top: 50%; transform: translateY(-50%); z-index: 101; display: flex; flex-direction: column; gap: 14px; }
+.dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,0.7); background: transparent; cursor: pointer; transition: background 0.3s ease, transform 0.3s ease, border-color 0.3s ease; }
+.dots button.active { background: var(--accent); border-color: var(--accent); transform: scale(1.4); }
+
+/* כניסה של סקשנים */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s cubic-bezier(0.22,1,0.36,1), transform 0.9s cubic-bezier(0.22,1,0.36,1); }
+.reveal.visible { opacity: 1; transform: none; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+#bg-marks {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 0; opacity: 0.65;
+}
+header, main, footer { position: relative; z-index: 1; }
+
+@media (max-width: 768px) {
+  .logo-link { left: 0; right: 0; top: 12px; display: flex; justify-content: center; pointer-events: none; }
+  .logo { height: 40px; pointer-events: auto; }
+  .nav-links { left: 0; right: 0; top: 62px; justify-content: center; flex-wrap: wrap; gap: 18px; font-size: 0.92rem; }
+  body::before { height: 112px; }
+  .hero-section { flex-direction: column-reverse; text-align: center; gap: 30px; padding: 130px 5% 50px; min-height: auto; }
+  .hero-content p { margin-inline: auto; }
+  .services { grid-template-columns: 1fr; gap: 30px; padding: 130px 6% 50px; }
+  .section { padding: 130px 6% 50px; }
+  .videos-grid { grid-template-columns: 1fr; }
+  .contact-item { min-width: 100%; padding: 28px; }
+  .dots { left: 8px; gap: 10px; }
+}
+/* מעבר לוגו מלבן לתכלת בלי רקע */
+.logo-white-to-cyan {
+  display: inline-block;
+  background: transparent;
+  mix-blend-mode: screen;
+  filter: brightness(0) invert(1);
+  transition: filter 2.8s ease;
+}
+
+.logo-white-to-cyan.is-cyan,
+.logo-white-to-cyan:hover {
+  filter: brightness(1) invert(0);
+}
+/* מיכל ההקפה סביב הלוגו */
+.logo-wrap {
+  position: relative;
+  display: inline-block;
+}
+#light-sweep-canvas {
+  position: absolute;
+  inset: -90px -160px;
+  width: calc(100% + 320px);
+  height: calc(100% + 180px);
+  pointer-events: none;
+  z-index: 5;
+}
+.chat-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(125, 211, 252, 0.2);
+}
+
+.chat-msg {
+  padding: 10px 14px;
+  border-radius: 12px;
+  line-height: 1.5;
+  font-size: 0.96rem;
+  white-space: pre-line;
+}
+
+.chat-msg.bot {
+  align-self: flex-start;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.3);
+  color: var(--white);
+}
+
+.chat-msg.user {
+  align-self: flex-end;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--soft);
+}
+
+.chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.chat-form input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-line);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 1rem;
+}
+
+.chat-send-btn {
+  flex-shrink: 0;
+  padding-inline: 22px;
+}
+
+.calc-summary {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid var(--panel-line);
+  text-align: center;
+}
+
+.calc-summary-label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--soft);
+}
+
+.calc-summary-value {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 1.65rem;
+  color: var(--accent);
+}
+
+.calc-wa-btn {
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .chat-form {
+    flex-direction: column;
+  }
+}
+/* סקשן הצעת מחיר מעוצב מחדש — Lifted Media */
+#pricing,
+.lifted-agent-section {
+  position: relative;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 115px 8% 70px;
+  min-height: 100vh;
+  min-height: 100svh;
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: var(--white);
+}
+
+#pricing::before,
+.lifted-agent-section::before {
+  content: '';
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(720px, 92vw);
+  height: 440px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(125, 211, 252, 0.04) 50%, transparent 75%);
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.agent-container {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 780px;
+}
+
+.agent-header {
+  text-align: center;
+  margin-bottom: 26px;
+}
+
+.agent-header h2 {
+  font-family: var(--serif);
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-weight: 600;
+  color: var(--white);
+  margin-bottom: 8px;
+}
+
+.agent-header h2::after {
+  content: '';
+  display: block;
+  width: 56px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  margin: 12px auto 0;
+}
+
+.agent-header p {
+  color: var(--soft);
+  font-size: 1rem;
+  font-weight: 300;
+}
+
+.chat-box,
+.chat-shell {
+  width: 100%;
+  background: rgba(8, 13, 24, 0.72);
+  border: 1px solid rgba(125, 211, 252, 0.34);
+  border-radius: 22px;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  text-align: right;
+}
+
+.chat-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(125, 211, 252, 0.16);
+}
+
+.agent-identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-bright);
+  box-shadow: 0 0 10px var(--accent-bright);
+}
+
+.agent-tag {
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.chat-messages {
+  min-height: 260px;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.msg {
+  max-width: 85%;
+  padding: 14px 18px;
+  border-radius: 16px;
+  line-height: 1.65;
+  font-size: 0.96rem;
+  white-space: pre-line;
+}
+
+.bot-msg {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--white);
+  border: 1px solid rgba(125, 211, 252, 0.22);
+  border-bottom-right-radius: 4px;
+}
+
+.user-msg {
+  align-self: flex-end;
+  background: var(--accent-bright);
+  color: #000000;
+  font-weight: 500;
+  text-shadow: none;
+  border-bottom-left-radius: 4px;
+}
+
+.quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 22px 12px;
+}
+
+.quick-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(125, 211, 252, 0.28);
+  color: var(--soft);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.quick-btn:hover {
+  border-color: var(--accent);
+  color: var(--white);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.chat-input-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: rgba(0, 0, 0, 0.35);
+  border-top: 1px solid rgba(125, 211, 252, 0.14);
+}
+
+.chat-input-area input {
+  flex: 1;
+  min-width: 0;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(125, 211, 252, 0.26);
+  border-radius: 12px;
+  padding: 12px 16px;
+  color: var(--white);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.chat-input-area input:focus {
+  border-color: var(--accent);
+}
+
+.chat-input-area button {
+  flex-shrink: 0;
+  background: var(--accent-bright);
+  color: #000000;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 22px;
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-shadow: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.chat-input-area button:hover {
+  transform: translateY(-1px);
+}
+
+.chat-input-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.chat-footer-actions {
+  padding: 12px 22px;
+  background: rgba(56, 189, 248, 0.04);
+  border-top: 1px solid rgba(125, 211, 252, 0.14);
+  text-align: center;
+}
+
+.wa-btn {
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.wa-btn:hover {
+  color: var(--white);
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  #pricing,
+  .lifted-agent-section {
+    padding: 130px 6% 55px;
+    min-height: auto;
+  }
+  .chat-messages {
+    padding: 16px;
+    min-height: 220px;
+  }
+  .chat-input-area {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+/* הכרטיס הראשי של המחשבון */
+#bot-container.panel {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: rgba(15, 17, 22, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  border-radius: 24px;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(56, 189, 248, 0.08);
+  color: #ffffff;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+}
+
+#bot-container.panel:hover {
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+/* אזור סיכום המחיר (שורות 90-93 אצלך) */
+.calc-summary.chat-summary {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background: rgba(56, 189, 248, 0.06);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.calc-summary-label {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+}
+
+#chat-range {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #38bdf8;
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+}
+
+/* כפתור הוואטסאפ (שורה 94 אצלך) */
+#chat-wa {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  margin-top: 1.25rem;
+  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  color: #05080f;
+  font-weight: 700;
+  font-size: 1.05rem;
+  border-radius: 14px;
+  text-decoration: none;
+  border: none;
+  box-shadow: 0 10px 28px rgba(56, 189, 248, 0.35);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#chat-wa:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(56, 189, 248, 0.5);
+}
+/* ==========================================================================
+   LIFTED MEDIA - NAVY + CHAMPAGNE + IVORY (DEEP BLEND / MESH)
+   ========================================================================== */
+
+#pricing #bot-container.panel {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(246, 241, 231, 0.34), transparent 42%),
+    radial-gradient(circle at 82% 28%, rgba(226, 197, 153, 0.38), transparent 48%),
+    radial-gradient(circle at 38% 78%, rgba(232, 206, 166, 0.32), transparent 52%),
+    radial-gradient(circle at 88% 85%, rgba(246, 241, 231, 0.22), transparent 45%),
+    linear-gradient(135deg, #17345e 0%, #0d1f3a 52%, #1e3554 100%);
+  color: #f6f1e7;
+  isolation: isolate;
+}
+
+/* שכבת ערבוב עדינה שמחברת את כל הפנים של המחשבון */
+#pricing #bot-container .chat-shell {
+  position: relative;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#pricing #bot-container .chat-messages {
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#pricing #bot-container .chat-msg.bot {
+  background: rgba(246, 241, 231, 0.09);
+  color: #f6f1e7;
+  border: 1px solid rgba(232, 206, 166, 0.16);
+  border-radius: 28px;
+  backdrop-filter: blur(6px);
+}
+
+#pricing #bot-container .chat-msg.user {
+  background: rgba(226, 197, 153, 0.22);
+  color: #fbf7ef;
+  border: 1px solid rgba(246, 241, 231, 0.28);
+  border-radius: 28px;
+  mix-blend-mode: screen;
+}
+
+#pricing #bot-container .chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+#pricing #bot-container #chat-input {
+  flex: 1;
+  background: rgba(246, 241, 231, 0.08);
+  color: #fbf7ef;
+  border: 1px solid rgba(232, 206, 166, 0.28);
+  border-radius: 999px;
+  padding: 12px 18px;
+}
+
+#pricing #bot-container #chat-input::placeholder {
+  color: rgba(246, 241, 231, 0.65);
+}
+
+#pricing #bot-container .chat-send-btn {
+  background: linear-gradient(120deg, rgba(246, 241, 231, 0.92), rgba(226, 197, 153, 0.85));
+  color: #09162b;
+  border: 1px solid rgba(246, 241, 231, 0.6);
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-weight: 700;
+}
+
+/* הסיכום מתמזג לתוך אותו מיקס במקום להיראות כמו מדבקה נפרדת */
+#pricing #bot-container .calc-summary.chat-summary {
+  background:
+    radial-gradient(circle at 20% 50%, rgba(246, 241, 231, 0.28), transparent 60%),
+    linear-gradient(115deg, rgba(226, 197, 153, 0.34), rgba(20, 46, 82, 0.78));
+  color: #fbf7ef;
+  border: 1px solid rgba(232, 206, 166, 0.35);
+}
+
+#pricing #bot-container .calc-summary-label {
+  color: rgba(246, 241, 231, 0.86);
+}
+
+#pricing #bot-container #chat-range {
+  color: #f6e7cf;
+  font-weight: 800;
+}
+
+#pricing #bot-container #chat-wa.btn,
+#pricing #bot-container #chat-wa {
+  background: linear-gradient(115deg, #102442 0%, #c8a878 58%, #f6f1e7 108%);
+  color: #09162b;
+  border: 1px solid rgba(246, 241, 231, 0.55);
+  font-weight: 700;
+}
+/* ==========================================================================
+   LIFTED MEDIA - FULL WIDTH CALCULATOR SECTION
+   ========================================================================== */
+
+#pricing {
+  width: 100%;
+  max-width: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+/* מחשבון מוקטן (~8%), מעוגל ועם מעבר צבעים חלק לרקע */
+#pricing #bot-container.panel {
+  width: min(92%, 940px);
+  margin: 40px auto;
+  padding: 44px 28px 52px;
+  border-radius: 36px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(11, 20, 38, 0.55) 14%,
+    rgba(11, 20, 38, 0.85) 50%,
+    rgba(11, 20, 38, 0.55) 86%,
+    transparent 100%
+  );
+  -webkit-mask-image: none;
+  mask-image: none;
+  border: 1px solid rgba(212, 189, 146, 0.14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+}
+
+#pricing #bot-container .chat-shell {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  #pricing #bot-container.panel {
+    width: 94%;
+    margin: 24px auto;
+    padding: 32px 16px 38px;
+    border-radius: 28px;
+  }
+}
+@media (max-width: 768px) {
+  .main-video-wrapper {
+    width: 100%;
+    max-width: 390px;
+    margin: 0 auto;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .promo-video {
+    width: 100%;
+    aspect-ratio: 9 / 16;
+    height: auto;
+    max-height: none;
+    object-fit: cover;
+    display: block;
+  }
+}
+@media (max-width: 768px) {
+  .hero-section,
+  .main-content,
+  .video-text-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .main-video-wrapper {
+    flex: 0 0 135px;
+    width: 135px;
+    max-width: 135px;
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .promo-video {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    height: auto;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-text,
+  .main-video-wrapper + div {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+  }
+}
+@media (max-width: 768px) {
+  .main-video-wrapper {
+    flex: 0 0 185px;
+    width: 185px;
+    max-width: 185px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .promo-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    object-fit: cover;
+    display: block;
+  }
+}
+@media (max-width: 768px) {
+  .main-video-wrapper {
+    flex: 0 0 150px;
+    width: 150px;
+    max-width: 150px;
+    height: 300px;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .promo-video {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: 9 / 16;
+    object-fit: cover;
+    display: block;
+  }
+}
+.main-video-wrapper {
+  position: relative;
+}
+
+#mute-btn {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 5;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
